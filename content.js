@@ -114,13 +114,33 @@
 
   // --- Poll Detection ---
   let pendingAnswer = false;
+  let lastAnsweredQuestion = null;
+
+  // Get the current question identifier from the <h1> heading (e.g. "Question 1")
+  function getCurrentQuestionId() {
+    const headings = document.querySelectorAll('h1');
+    for (const h of headings) {
+      const text = h.textContent.trim();
+      if (/^question\s+\d+/i.test(text)) {
+        return text;
+      }
+    }
+    return null;
+  }
 
   function onPollDetected() {
     if (pendingAnswer) return;
+
+    // Check if this is the same question we already answered
+    const questionId = getCurrentQuestionId();
+    if (questionId && questionId === lastAnsweredQuestion) {
+      return; // Already answered this question
+    }
+
     pendingAnswer = true;
 
-    console.log('[auto-iclicker] Poll detected!');
-    notify('auto-iclicker', 'New poll detected — answering...');
+    console.log(`[auto-iclicker] Poll detected! ${questionId || '(unknown question)'}`);
+    notify('auto-iclicker', `New poll: ${questionId || 'answering...'}`);
 
     const buttons = findAnswerButtons();
     if (!buttons || buttons.length === 0) {
@@ -140,10 +160,10 @@
 
     setTimeout(() => {
       buttons[index].click();
-      console.log(`[auto-iclicker] Clicked answer ${answerLabel}`);
-      notify('auto-iclicker', `Poll answered: ${answerLabel}`);
-      // Clear pending flag after a buffer to avoid re-triggering on same poll
-      setTimeout(() => { pendingAnswer = false; }, 5000);
+      lastAnsweredQuestion = questionId;
+      pendingAnswer = false;
+      console.log(`[auto-iclicker] Clicked answer ${answerLabel} for ${questionId || 'poll'}`);
+      notify('auto-iclicker', `Answered ${answerLabel} for ${questionId || 'poll'}`);
     }, delay);
   }
 
@@ -253,6 +273,7 @@
     isRunning = false;
     hasJoined = false;
     pendingAnswer = false;
+    lastAnsweredQuestion = null;
     stopObserver();
     console.log('[auto-iclicker] Stopped');
   }
