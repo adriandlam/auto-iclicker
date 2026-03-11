@@ -62,8 +62,10 @@
   }
 
   // --- Auto-Join ---
+  let hasJoined = false;
+
   function tryAutoJoin() {
-    if (!autoJoin) return;
+    if (!autoJoin || hasJoined) return;
 
     const joinBtn = document.querySelector(SELECTORS.joinButton);
     if (joinBtn) {
@@ -78,6 +80,7 @@
           && container.offsetParent !== null;
 
         if (isVisible) {
+          hasJoined = true;
           console.log('[auto-iclicker] Session detected, auto-joining...');
           notify('auto-iclicker', 'Session started — auto-joining');
           joinBtn.click();
@@ -225,6 +228,8 @@
 
   function stop() {
     isRunning = false;
+    hasJoined = false;
+    pendingAnswer = false;
     stopObserver();
     console.log('[auto-iclicker] Stopped');
   }
