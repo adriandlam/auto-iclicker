@@ -1,0 +1,32 @@
+{
+  "name": "auto-iclicker",
+  "version": "1.0.0",
+  "description": "Automatically detects and answers iClicker polls with random answers.",
+  "manifest_version": 3,
+  "action": {
+    "default_title": "auto-iclicker",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "assets/icon-16.png",
+      "48": "assets/icon-48.png",
+      "128": "assets/icon-128.png"
+    }
+  },
+  "icons": {
+    "16": "assets/icon-16.png",
+    "48": "assets/icon-48.png",
+    "128": "assets/icon-128.png"
+  },
+  "permissions": ["tabs", "storage", "notifications"],
+  "host_permissions": ["https://student.iclicker.com/*"],
+  "content_scripts": [
+    {
+      "matches": ["https://student.iclicker.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "background": {
+    "service_worker": "background.js"
+  }
+}
