@@ -22,11 +22,11 @@ h1 {
   margin-bottom: 12px;
 }
 
-.error {
-  color: #d32f2f;
-  font-size: 13px;
+.warning {
+  color: #e65100;
+  font-size: 12px;
   padding: 8px;
-  background: #ffebee;
+  background: #fff3e0;
   border-radius: 6px;
   margin-bottom: 8px;
 }

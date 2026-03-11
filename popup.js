@@ -24,11 +24,9 @@ async function checkTab() {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   if (!tab || !tab.url || !tab.url.includes('student.iclicker.com')) {
     errorMsg.style.display = 'block';
-    controls.style.display = 'none';
     return false;
   }
   errorMsg.style.display = 'none';
-  controls.style.display = 'block';
   return true;
 }
 
