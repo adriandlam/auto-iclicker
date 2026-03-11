@@ -63,30 +63,53 @@
 
   // --- Auto-Join ---
   let hasJoined = false;
+  let joinAttempts = 0;
+  let joinRetryTimer = null;
 
   function tryAutoJoin() {
     if (!autoJoin || hasJoined) return;
 
     const joinBtn = document.querySelector(SELECTORS.joinButton);
-    if (joinBtn) {
-      // Check if the join container is visible
-      const container = document.querySelector(SELECTORS.joinContainer)
-        || document.querySelector(SELECTORS.joinContainerAlt);
+    if (!joinBtn) return;
 
-      if (container) {
-        const isVisible =
-          container.style.display !== 'none'
-          && container.getAttribute('aria-hidden') !== 'true'
-          && container.offsetParent !== null;
+    // Check if the join container is visible
+    const container = document.querySelector(SELECTORS.joinContainer)
+      || document.querySelector(SELECTORS.joinContainerAlt);
 
-        if (isVisible) {
-          hasJoined = true;
-          console.log('[auto-iclicker] Session detected, auto-joining...');
-          notify('auto-iclicker', 'Session started — auto-joining');
-          joinBtn.click();
-        }
+    if (!container) return;
+
+    const isVisible =
+      container.style.display !== 'none'
+      && container.getAttribute('aria-hidden') !== 'true'
+      && container.offsetParent !== null;
+
+    if (!isVisible) return;
+
+    // Check if button is actually interactive (not disabled, has dimensions)
+    const isReady =
+      !joinBtn.disabled
+      && joinBtn.offsetWidth > 0
+      && joinBtn.offsetHeight > 0;
+
+    if (!isReady) {
+      // Button exists but not hydrated yet — retry with increasing delay
+      if (joinAttempts < 10 && !joinRetryTimer) {
+        joinAttempts++;
+        const delay = joinAttempts * 500; // 500ms, 1s, 1.5s, ...
+        console.log(`[auto-iclicker] Join button not ready, retrying in ${delay}ms (attempt ${joinAttempts})`);
+        joinRetryTimer = setTimeout(() => {
+          joinRetryTimer = null;
+          tryAutoJoin();
+        }, delay);
       }
+      return;
     }
+
+    hasJoined = true;
+    joinAttempts = 0;
+    console.log('[auto-iclicker] Session detected, auto-joining...');
+    notify('auto-iclicker', 'Session started — auto-joining');
+    joinBtn.click();
   }
 
   // --- Poll Detection ---
